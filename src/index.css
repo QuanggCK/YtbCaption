@@ -4,28 +4,63 @@
 
 @layer base {
   body {
-    font-family: 'Inter', sans-serif;
-    background-color: #020617;
-    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0d0d0f;
+    color: #f4f4f5;
   }
 }
 
-/* Custom Scrollbar */
+/* CapCut-style slim scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-  border-radius: 8px;
+  background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
-  border-radius: 8px;
+  background: rgba(82, 82, 91, 0.55);
+  border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 255, 0.6);
+  background: rgba(0, 202, 224, 0.7);
+}
+
+/* CapCut-style compact range slider */
+input[type="range"].capcut-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: #2e2e34;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].capcut-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #00cae0;
+  cursor: pointer;
+  border: 2px solid #141416;
+  box-shadow: 0 0 0 1px rgba(0, 202, 224, 0.4);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"].capcut-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type="range"].capcut-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #00cae0;
+  cursor: pointer;
+  border: 2px solid #141416;
 }

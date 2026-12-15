@@ -1,43 +1,55 @@
 import React from 'react';
-import { Video, Download, Sparkles, RefreshCw } from 'lucide-react';
+import { Scissors, Download, RotateCcw } from 'lucide-react';
 
 export default function Header({ onExport, isExporting, onResetConfig }) {
   return (
-    <header className="h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-40">
-      {/* Brand Logo & Title */}
-      <div className="flex items-center space-x-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-          <Video className="w-5 h-5 text-white" />
+    <header className="h-12 shrink-0 bg-[#141416] border-b border-[#26262a] px-4 flex items-center justify-between select-none z-40">
+      {/* Left: Brand & Project Title */}
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-md bg-[#00cae0] flex items-center justify-center text-black shadow-sm">
+            <Scissors className="w-4 h-4 stroke-[2.5]" />
+          </div>
+          <span className="font-bold text-sm tracking-tight text-white">
+            YtbCaption
+          </span>
         </div>
-        <div>
-          <h1 className="font-bold text-lg text-white flex items-center gap-2">
-            YtbCaption Studio
-            <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-medium">
-              v1.0
-            </span>
-          </h1>
-          <p className="text-xs text-slate-400">Tùy chỉnh & xuất video Caption thông báo chuyên nghiệp</p>
+
+        <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#2a2a2f]">
+          <span className="text-xs text-zinc-400 font-medium">Dự án Caption</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#232327] text-zinc-400 border border-[#2f2f35] font-mono">
+            720P
+          </span>
         </div>
       </div>
 
-      {/* Header Actions */}
-      <div className="flex items-center space-x-3">
+      {/* Center: Studio Info */}
+      <div className="hidden md:flex items-center gap-2 text-[11px] text-zinc-500 font-mono">
+        <span>1280 × 720</span>
+        <span>·</span>
+        <span>16:9</span>
+        <span>·</span>
+        <span className="text-zinc-400">Space: Phát / Tạm dừng</span>
+      </div>
+
+      {/* Right: Actions */}
+      <div className="flex items-center gap-2">
         <button
           onClick={onResetConfig}
-          className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-all"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#232327] hover:bg-[#2c2c32] text-zinc-300 text-xs font-medium transition-colors border border-[#2e2e34]"
           title="Khôi phục cài đặt mặc định"
         >
-          <RefreshCw className="w-4 h-4" />
-          <span className="hidden sm:inline">Đặt lại mặc định</span>
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Đặt lại</span>
         </button>
 
         <button
           onClick={onExport}
           disabled={isExporting}
-          className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all transform active:scale-95 disabled:opacity-50"
+          className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#00cae0] hover:bg-[#1ad6eb] text-black font-semibold text-xs transition-all active:scale-95 disabled:opacity-50 shadow-sm"
         >
-          <Download className="w-4 h-4" />
-          <span>{isExporting ? 'Đang Xuất Video...' : 'Xuất Video MP4'}</span>
+          <Download className="w-3.5 h-3.5 stroke-[2.2]" />
+          <span>{isExporting ? 'Đang xuất...' : 'Xuất'}</span>
         </button>
       </div>
     </header>

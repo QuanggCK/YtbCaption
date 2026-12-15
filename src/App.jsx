@@ -1,13 +1,15 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Header from './components/Header';
+import LeftSidebar from './components/LeftSidebar';
 import VideoPreview from './components/VideoPreview';
 import Timeline from './components/Timeline';
 import ControlPanel from './components/ControlPanel';
 import CanvasExporter from './components/CanvasExporter';
 import { exportVideoTrack } from './utils/exportVideo';
+import defaultAvatar from './assets/quanggck.png';
 
 const DEFAULT_CONFIG = {
-  presetId: 'custom',
+  presetId: 'music_playing',
   captionText: 'Music Playing:',
   fontFamily: 'Oswald',
   fontSize: 48,
@@ -35,9 +37,9 @@ const DEFAULT_CONFIG = {
   posY: 35,
   scale: 1,
 
-  // Avatar
+  // Avatar (default image from src/assets/quanggck.png)
   showAvatar: false,
-  avatarSrc: '/sample_avatar.jpg',
+  avatarSrc: defaultAvatar,
   avatarShape: 'circle',
   avatarSize: 150,
   avatarBorderColor: '#0066ff',
@@ -54,12 +56,12 @@ const DEFAULT_CONFIG = {
   videoUrl: null,
   totalDuration: 10,
   startTime: 0,
-  duration: 8,
+  duration: 8
 };
 
 export default function App() {
-  // Config state initialized with Default style
   const [config, setConfig] = useState(DEFAULT_CONFIG);
+  const [videoFileName, setVideoFileName] = useState('');
 
   // Playback & Canvas Refs
   const canvasRef = useRef(null);
@@ -75,11 +77,40 @@ export default function App() {
   const [exportResult, setExportResult] = useState(null);
   const [exportError, setExportError] = useState(null);
 
+  const exportControllerRef = useRef(null);
+
+  // CapCut-style Spacebar Play/Pause shortcut
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        const video = videoRef.current;
+        if (video && video.src && config.videoUrl) {
+          if (isPlaying) {
+            video.pause();
+            setIsPlaying(false);
+          } else {
+            video.play().catch(() => {});
+            setIsPlaying(true);
+          }
+        } else {
+          setIsPlaying((prev) => !prev);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, config.videoUrl]);
+
   const handleResetConfig = () => {
     setConfig((prev) => ({
       ...DEFAULT_CONFIG,
-      videoUrl: prev.videoUrl, // Preserve loaded video if any
-      avatarSrc: prev.avatarSrc // Preserve loaded avatar if any
+      videoUrl: prev.videoUrl,
+      avatarSrc: prev.avatarSrc || defaultAvatar
     }));
   };
 
@@ -88,6 +119,7 @@ export default function App() {
     const file = e.target.files && e.target.files[0];
     if (file) {
       const url = URL.createObjectURL(file);
+      setVideoFileName(file.name);
       setConfig((prev) => ({ ...prev, videoUrl: url }));
       if (videoRef.current) {
         videoRef.current.onloadedmetadata = () => {
@@ -100,6 +132,16 @@ export default function App() {
         };
       }
     }
+  };
+
+  const handleClearVideo = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.removeAttribute('src');
+    }
+    setIsPlaying(false);
+    setVideoFileName('');
+    setConfig((prev) => ({ ...prev, videoUrl: null }));
   };
 
   // Avatar Upload
@@ -116,17 +158,15 @@ export default function App() {
 
   // Quick Animation Preview Trigger
   const triggerAnimationPreview = () => {
-    if (videoRef.current) {
+    if (videoRef.current && config.videoUrl) {
       videoRef.current.currentTime = config.startTime;
       if (!isPlaying) {
         videoRef.current.play().catch(() => {});
-        setIsPlaying(true);
       }
     }
     setCurrentTime(config.startTime);
+    setIsPlaying(true);
   };
-
-  const exportControllerRef = useRef(null);
 
   // Export Action
   const handleStartExport = async () => {
@@ -167,60 +207,66 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Navbar Header */}
+    <div className="min-h-screen lg:h-screen bg-[#0d0d0f] text-zinc-100 flex flex-col lg:overflow-hidden">
+      {/* Top CapCut Header */}
       <Header
         onExport={handleStartExport}
         isExporting={isExporting}
         onResetConfig={handleResetConfig}
       />
 
-      {/* Main Studio Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Studio Column: Preview + Timeline */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-5">
+      {/* Upper 3-Pane CapCut Studio Workspace */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 lg:overflow-hidden">
+        {/* Left: Media & Presets */}
+        <LeftSidebar
+          config={config}
+          setConfig={setConfig}
+          onVideoUpload={handleVideoUpload}
+          onAvatarUpload={handleAvatarUpload}
+          videoFileName={videoFileName}
+          onClearVideo={handleClearVideo}
+        />
 
-          {/* Video Preview Studio Canvas */}
-          <VideoPreview
-            canvasRef={canvasRef}
-            videoRef={videoRef}
-            avatarImgRef={avatarImgRef}
-            config={config}
-            currentTime={currentTime}
-            setCurrentTime={setCurrentTime}
-            isPlaying={isPlaying}
-            setIsPlaying={setIsPlaying}
-            onVideoUpload={handleVideoUpload}
-          />
+        {/* Center: Player */}
+        <VideoPreview
+          canvasRef={canvasRef}
+          videoRef={videoRef}
+          avatarImgRef={avatarImgRef}
+          config={config}
+          currentTime={currentTime}
+          setCurrentTime={setCurrentTime}
+          isPlaying={isPlaying}
+          setIsPlaying={setIsPlaying}
+          onVideoUpload={handleVideoUpload}
+          onTriggerAnimationPreview={triggerAnimationPreview}
+        />
 
-          {/* Scrubber & Timing Timeline */}
-          <Timeline
-            currentTime={currentTime}
-            setCurrentTime={setCurrentTime}
-            totalDuration={config.totalDuration}
-            setTotalDuration={(val) => setConfig((prev) => ({ ...prev, totalDuration: val }))}
-            isPlaying={isPlaying}
-            setIsPlaying={setIsPlaying}
-            startTime={config.startTime}
-            setStartTime={(val) => setConfig((prev) => ({ ...prev, startTime: val }))}
-            duration={config.duration}
-            setDuration={(val) => setConfig((prev) => ({ ...prev, duration: val }))}
-            videoRef={videoRef}
-          />
-        </div>
+        {/* Right: Inspector */}
+        <ControlPanel
+          config={config}
+          setConfig={setConfig}
+          onTriggerAnimationPreview={triggerAnimationPreview}
+          onAvatarUpload={handleAvatarUpload}
+        />
+      </div>
 
-        {/* Right Sidebar Column: Tabbed Controls */}
-        <div className="lg:col-span-5 xl:col-span-4 h-full">
-          <ControlPanel
-            config={config}
-            setConfig={setConfig}
-            onTriggerAnimationPreview={triggerAnimationPreview}
-            onAvatarUpload={handleAvatarUpload}
-          />
-        </div>
-      </main>
+      {/* Bottom: Multi-Track CapCut Timeline */}
+      <Timeline
+        currentTime={currentTime}
+        setCurrentTime={setCurrentTime}
+        totalDuration={config.totalDuration}
+        setTotalDuration={(val) => setConfig((prev) => ({ ...prev, totalDuration: val }))}
+        startTime={config.startTime}
+        setStartTime={(val) => setConfig((prev) => ({ ...prev, startTime: val }))}
+        duration={config.duration}
+        setDuration={(val) => setConfig((prev) => ({ ...prev, duration: val }))}
+        videoRef={videoRef}
+        captionText={config.captionText}
+        videoFileName={videoFileName}
+        hasVideo={Boolean(config.videoUrl)}
+      />
 
-      {/* Export Progress / Download Modal */}
+      {/* Export Modal */}
       <CanvasExporter
         isExporting={isExporting}
         progressPercent={exportProgress}
